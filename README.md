@@ -100,7 +100,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 📧 Contact
 
-For feature requests, bug reports, or to contribute, please [open an issue](https://github.com/codedrillinfotech/CapturePal-Screen-Recorder/issues) or contact us at your.email@example.com
+For feature requests, bug reports, or to contribute, please [open an issue](https://github.com/codedrillinfotech/CapturePal-Screen-Recorder/issues) or contact us at pankaj@codedrillinfotech.com
 
 ---
 
