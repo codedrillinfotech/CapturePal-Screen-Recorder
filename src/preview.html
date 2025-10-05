@@ -1,0 +1,161 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Preview Recording</title>
+  <style>
+    body {
+      width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+    }
+    h1 {
+      color: #333;
+      text-align: center;
+    }
+    .video-container {
+      background: #000;
+      margin: 20px 0;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    video {
+      width: 100%;
+      display: block;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin: 20px 0;
+      justify-content: center;
+    }
+    button, .download-btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      text-decoration: none;
+      text-align: center;
+      display: inline-block;
+    }
+    #playPauseBtn {
+      background-color: #4CAF50;
+      color: white;
+    }
+    .download-btn {
+      background-color: #2196F3;
+      color: white;
+    }
+    #backBtn {
+      background-color: #f44336;
+      color: white;
+    }
+    .info {
+      background-color: #f8f9fa;
+      padding: 15px;
+      border-radius: 4px;
+      margin: 15px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Preview Recording</h1>
+  
+  <div class="video-container">
+    <video id="previewVideo" controls>
+      Your browser does not support the video tag.
+    </video>
+  </div>
+  
+  <div class="info">
+    <p><strong>Status:</strong> <span id="status">Loading recording...</span></p>
+    <p><strong>Format:</strong> <span id="format">-</span></p>
+    <p><strong>Size:</strong> <span id="fileSize">-</span></p>
+  </div>
+  
+  <div class="controls">
+    <button id="playPauseBtn">Play</button>
+    <a id="downloadBtn" class="download-btn" download>Download</a>
+    <button id="backBtn">Back to Recorder</button>
+  </div>
+
+  <script type="module">
+    // @ts-check
+
+    // Wait for the DOM to be fully loaded
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Type-safe element getters with type assertion
+      const getElement = (id, type) => {
+        const el = document.getElementById(id);
+        if (!el) throw new Error(`Element with id '${id}' not found`);
+        if (type && !(el instanceof type)) {
+          throw new Error(`Element with id '${id}' is not of type ${type.name}`);
+        }
+        return el;
+      };
+
+      // Get elements with type assertions
+      const video = /** @type {HTMLVideoElement} */ (document.getElementById('previewVideo'));
+      const playPauseBtn = /** @type {HTMLButtonElement} */ (document.getElementById('playPauseBtn'));
+      const downloadBtn = /** @type {HTMLAnchorElement} */ (document.getElementById('downloadBtn'));
+      const backBtn = /** @type {HTMLButtonElement} */ (document.getElementById('backBtn'));
+      const statusEl = document.getElementById('status');
+      const formatEl = document.getElementById('format');
+      const fileSizeEl = document.getElementById('fileSize');
+
+      // Validate elements
+      if (!video || !playPauseBtn || !downloadBtn || !backBtn || !statusEl || !formatEl || !fileSizeEl) {
+        console.error('One or more required elements not found');
+        return;
+      }
+
+      // Get recording data from URL parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      const videoUrl = urlParams.get('videoUrl');
+      const format = urlParams.get('format') || 'webm';
+      const size = urlParams.get('size') || '0';
+
+      if (!videoUrl) {
+        statusEl.textContent = 'Error: No video URL provided';
+        return;
+      }
+
+      // Set video source
+      video.src = videoUrl;
+      formatEl.textContent = format.toUpperCase();
+      fileSizeEl.textContent = formatFileSize(parseInt(size, 10));
+
+      // Set up play/pause button
+      playPauseBtn.addEventListener('click', () => {
+        if (video.paused) {
+          video.play();
+          playPauseBtn.textContent = 'Pause';
+        } else {
+          video.pause();
+          playPauseBtn.textContent = 'Play';
+        }
+      });
+
+      // Set up download button
+      downloadBtn.href = videoUrl;
+      downloadBtn.download = `recording-${new Date().toISOString().slice(0, 10)}.${format}`;
+
+      // Set up back button
+      backBtn.addEventListener('click', () => {
+        window.close();
+      });
+
+      // Format file size
+      function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+      }
+    });
+  </script>
+</body>
+</html>
